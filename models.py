@@ -14,3 +14,15 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     answer: str
+
+
+class SearchResult(BaseModel):
+    row_data: dict
+    score: float
+    source_file: str
+
+
+class SearchResponse(BaseModel):
+    results: list[SearchResult]
+    total_matches: int
+    query: str

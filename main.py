@@ -10,8 +10,8 @@ from fastapi import FastAPI, Request, UploadFile, File
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 
-from config import UPLOAD_DIR, EMBEDDINGS_DIR, TEMPLATES_DIR
-from models import ChatRequest, ChatResponse
+from config import UPLOAD_DIR, EMBEDDINGS_DIR, TEMPLATES_DIR, TOP_K_MATCHES
+from models import ChatRequest, ChatResponse, SearchResponse, SearchResult
 from text_cleaner import clean_text
 from llm_service import get_embeddings, ask_llm
 from embedding_service import find_top_matches
@@ -60,6 +60,33 @@ async def upload_and_generate(request: Request, file: UploadFile = File(...)):
             "index.html",
             {"request": request, "message": f"❌ Error: {str(e)}"}
         )
+
+
+@app.post("/search", response_model=SearchResponse)
+async def search(request: ChatRequest):
+   
+    cleaned_query = clean_text(request.question)
+    query_embedding = get_embeddings(cleaned_query)
+    
+    if not query_embedding:
+        return SearchResponse(results=[], total_matches=0, query=request.question)
+    
+    top_matches = find_top_matches(query_embedding, EMBEDDINGS_DIR, top_k=TOP_K_MATCHES)
+    
+    search_results = [
+        SearchResult(
+            row_data=match["row_data"],
+            score=match["score"],
+            source_file=match["source_file"]
+        )
+        for match in top_matches
+    ]
+    
+    return SearchResponse(
+        results=search_results,
+        total_matches=len(search_results),
+        query=request.question
+    )
 
 
 @app.post("/chat", response_model=ChatResponse)

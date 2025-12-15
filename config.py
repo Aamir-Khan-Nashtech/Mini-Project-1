@@ -12,3 +12,8 @@ EMBEDDINGS_DIR.mkdir(exist_ok=True)
 OLLAMA_BASE_URL = "http://localhost:11434/api"
 EMBEDDING_MODEL = "nomic-embed-text"
 CHAT_MODEL = "llama3.2"
+
+EMBEDDING_TIMEOUT = 30
+CHAT_TIMEOUT = 180
+
+TOP_K_MATCHES = 5
