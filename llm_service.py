@@ -20,7 +20,7 @@ def get_embeddings(text: str) -> list:
 
 
 def ask_llm(question: str, context: str) -> str:
-    print("Asking LLM with context...",question, context)
+    #print("Asking LLM with context...",question, context)
     #generate answer using llama model
     url = f"{OLLAMA_BASE_URL}/generate"
     
@@ -37,7 +37,7 @@ Answer:"""
         response = requests.post(
             url,
             json={"model": CHAT_MODEL, "prompt": prompt, "stream": False},
-            timeout=60
+            timeout=300
         )
         response.raise_for_status()
         return response.json().get("response", "Could not generate answer.")
